@@ -1,0 +1,73 @@
+<div class="header">
+  <h1><%= @scenario_name %></h1>
+  <p>Matrix Analysis</p>
+</div>
+
+<%= render "rates/nav" %>
+
+<div class="container-fluid" style="overflow-x: auto; padding: 2rem;">
+  <% if @snapshots.any? %>
+    <div class="glass-table-container">
+      <table class="analytics-table">
+        <thead>
+          <tr>
+            <th class="sticky-col">Courier Service</th>
+            <% @snapshots.each_with_index do |snap, index| %>
+              <th>
+                <div class="date-header">
+                  <%= snap.created_at.in_time_zone("Asia/Kolkata").strftime("%b %d") %>
+                  <% if index == 0 %>
+                    <span class="badge" style="background: var(--primary-color); color: white; margin-left: 0.5rem; font-size: 0.6rem;">LATEST</span>
+                  <% end %>
+                </div>
+                <div class="time-header"><%= snap.created_at.in_time_zone("Asia/Kolkata").strftime("%H:%M") %></div>
+              </th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% @service_keys.each do |courier, service| %>
+            <tr>
+              <td class="sticky-col service-cell">
+                <div class="courier-name"><%= courier %></div>
+                <div class="service-name"><%= service %></div>
+              </td>
+              
+              <% @snapshots.each do |snap| %>
+                <% cell = @matrix[[courier, service]][snap.id] %>
+                <td class="rate-cell">
+                  <% if cell %>
+                    <div class="price-main">
+                      <%= number_to_currency(cell[:price], unit: cell[:currency] + " ") %>
+                    </div>
+                    
+                    <% if cell[:diff][:status] == :up %>
+                       <div class="diff-indicator diff-up">
+                         ▲ <%= number_to_currency(cell[:diff][:amount], unit: "") %>
+                       </div>
+                    <% elsif cell[:diff][:status] == :down %>
+                       <div class="diff-indicator diff-down">
+                         ▼ <%= number_to_currency(cell[:diff][:amount].abs, unit: "") %>
+                       </div>
+                    <% elsif cell[:diff][:status] == :new %>
+                       <div class="diff-indicator diff-new">New</div>
+                    <% else %>
+                       <div class="diff-indicator diff-same">-</div>
+                    <% end %>
+
+                  <% else %>
+                    <div class="no-data">-</div>
+                  <% end %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+     <div class="glass-card" style="text-align: center;">
+       No data found for this scenario.
+     </div>
+  <% end %>
+</div>

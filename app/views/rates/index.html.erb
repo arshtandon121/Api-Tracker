@@ -1,0 +1,14 @@
+<div class="header">
+  <h1>History</h1>
+</div>
+
+<%= render "nav" %>
+
+<div class="glass-card">
+  <% @snapshots.each do |snapshot| %>
+    <%= link_to rate_path(snapshot), class: "history-item" do %>
+      <span><%= snapshot.scenario_name %></span>
+      <span style="color: var(--secondary-color);"><%= snapshot.created_at.strftime("%B %d, %Y %H:%M") %></span>
+    <% end %>
+  <% end %>
+</div>

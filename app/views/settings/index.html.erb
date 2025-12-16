@@ -1,0 +1,128 @@
+<div class="header">
+  <h1>Settings</h1>
+  <p>Manage Addresses, Tokens, and Scenarios</p>
+</div>
+
+<%= render "rates/nav" %>
+
+<% if flash[:notice] %>
+  <div style="color: var(--success-color); border: 1px solid var(--success-color); background: rgba(16,185,129,0.1); padding: 1rem; border-radius: 0.5rem; margin-bottom: 2rem;">
+    <%= flash[:notice] %>
+  </div>
+<% end %>
+<% if flash[:alert] %>
+  <div class="flash-alert"><%= flash[:alert] %></div>
+<% end %>
+
+<div class="settings-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+  
+  <!-- Tokens Section -->
+  <div>
+    <div class="glass-card">
+      <h2 style="margin-top: 0;">API Tokens</h2>
+      <ul style="list-style: none; padding: 0;">
+        <% @tokens.each do |token| %>
+          <li style="display: flex; justify_content: space-between; align_items: center; border-bottom: 1px solid var(--glass-border); padding: 0.5rem 0;">
+             <div>
+               <strong><%= token.name %></strong>
+               <div style="font-size: 0.8rem; color: var(--secondary-color); font-family: monospace;">...<%= token.token.last(10) %></div>
+             </div>
+             <%= button_to "Delete", delete_token_path(token), method: :delete, class: "btn-danger", style: "padding: 0.25rem 0.5rem; background: var(--danger-color); border: none; border-radius: 0.25rem; color: white; cursor: pointer; font-size: 0.8rem;" %>
+          </li>
+        <% end %>
+      </ul>
+
+      <h3 style="margin-top: 1.5rem;">Add New Token</h3>
+      <%= form_with model: @new_token, url: settings_token_path, local: true do |f| %>
+        <div class="form-group">
+          <%= f.text_field :name, placeholder: "Token Name (e.g. Prod)" %>
+        </div>
+        <div class="form-group">
+          <%= f.text_field :token, placeholder: "Key" %>
+        </div>
+        <%= f.submit "Add Token", class: "btn-primary" %>
+      <% end %>
+    </div>
+
+    <!-- Scenarios Section -->
+    <div class="glass-card">
+      <h2 style="margin-top: 0;">Comparison Scenarios</h2>
+      <p style="font-size: 0.9rem; color: var(--secondary-color); margin-bottom: 1rem;">Pre-define Origin -> Destination pairs.</p>
+      
+      <ul style="list-style: none; padding: 0;">
+        <% @scenarios.each do |scenario| %>
+          <li style="display: flex; justify_content: space-between; align_items: center; border-bottom: 1px solid var(--glass-border); padding: 0.5rem 0;">
+             <div>
+               <strong><%= scenario.name %></strong>
+               <div style="font-size: 0.8rem; color: var(--secondary-color);">
+                 Od: <%= scenario.origin_address.nickname %><br>
+                 Dest: <%= scenario.destination_address.nickname %>
+               </div>
+             </div>
+             <%= button_to "Delete", delete_scenario_path(scenario), method: :delete, class: "btn-danger", style: "padding: 0.25rem 0.5rem; background: var(--danger-color); border: none; border-radius: 0.25rem; color: white; cursor: pointer; font-size: 0.8rem;" %>
+          </li>
+        <% end %>
+      </ul>
+
+       <h3 style="margin-top: 1.5rem;">Create Scenario</h3>
+       <%= form_with model: @new_scenario, url: settings_scenario_path, local: true do |f| %>
+        <div class="form-group">
+          <%= f.text_field :name, placeholder: "Scenario Name (e.g. US to CA)" %>
+        </div>
+        <div class="form-group">
+          <%= f.collection_select :origin_address_id, @addresses, :id, :nickname, { prompt: "Select Origin" } %>
+        </div>
+        <div class="form-group">
+          <%= f.collection_select :destination_address_id, @addresses, :id, :nickname, { prompt: "Select Destination" } %>
+        </div>
+        <%= f.submit "Save Scenario", class: "btn-primary" %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Addresses Section -->
+  <div>
+    <div class="glass-card">
+      <h2 style="margin-top: 0;">Addresses</h2>
+      <ul style="list-style: none; padding: 0; max-height: 400px; overflow-y: auto;">
+        <% @addresses.each do |addr| %>
+          <li style="border-bottom: 1px solid var(--glass-border); padding: 0.5rem 0;">
+             <div style="display: flex; justify-content: space-between;">
+               <strong><%= addr.nickname %></strong>
+               <%= button_to "Delete", delete_address_path(addr), method: :delete, class: "btn-danger", style: "padding: 0.25rem 0.5rem; background: var(--danger-color); border: none; border-radius: 0.25rem; color: white; cursor: pointer; font-size: 0.8rem;" %>
+             </div>
+             <div style="font-size: 0.85rem; color: var(--secondary-color);">
+               <%= addr.line_1 %>, <%= addr.city %>, <%= addr.country_alpha2 %>
+             </div>
+          </li>
+        <% end %>
+      </ul>
+
+      <h3 style="margin-top: 1.5rem;">Add Address</h3>
+      <%= form_with model: @new_address, url: settings_address_path, local: true do |f| %>
+        <div class="form-group">
+          <%= f.text_field :nickname, placeholder: "Nickname* (e.g. Warehouse A)" %>
+        </div>
+        <div class="form-group">
+           <%= f.text_field :contact_name, placeholder: "Contact Name" %>
+        </div>
+        <div class="form-group">
+          <%= f.text_field :line_1, placeholder: "Line 1*" %>
+        </div>
+        <div class="form-group" style="display: flex; gap: 0.5rem;">
+           <%= f.text_field :city, placeholder: "City*" %>
+           <%= f.text_field :state, placeholder: "State" %>
+        </div>
+        <div class="form-group" style="display: flex; gap: 0.5rem;">
+           <%= f.text_field :postal_code, placeholder: "Postal Code*" %>
+           <%= f.text_field :country_alpha2, placeholder: "Country Code (2 char)*" %>
+        </div>
+        <div class="form-group">
+          <%= f.text_field :contact_phone, placeholder: "Phone" %>
+        </div>
+        <%= f.submit "Add Address", class: "btn-primary" %>
+      <% end %>
+    </div>
+  </div>
+
+</div>

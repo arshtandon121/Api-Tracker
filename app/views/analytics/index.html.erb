@@ -1,0 +1,23 @@
+<div class="header">
+  <h1>Analytics</h1>
+  <p>Select a scenario to view day-wise comparison</p>
+</div>
+
+<%= render "rates/nav" %>
+
+<div class="glass-card">
+  <% if @scenario_names.any? %>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+      <% @scenario_names.each do |name| %>
+        <%= link_to analytics_scenario_path(name: name), style: "text-decoration: none; color: inherit;" do %>
+          <div style="padding: 2rem; background: rgba(59, 130, 246, 0.1); border: 1px solid var(--glass-border); border-radius: 0.5rem; transition: all 0.2s; text-align: center;">
+             <h3 style="margin: 0; color: var(--primary-color);"><%= name %></h3>
+             <span style="font-size: 0.8rem; color: var(--secondary-color);">View Timeline &rarr;</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <p style="text-align: center; color: var(--secondary-color);">No scenarios recorded yet.</p>
+  <% end %>
+</div>

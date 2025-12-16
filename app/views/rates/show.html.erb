@@ -1,0 +1,67 @@
+<div class="header">
+  <h1>Rate Results</h1>
+  <p>Scenario: <%= @snapshot.scenario_name %></p>
+  <p style="font-size: 0.9rem; color: var(--secondary-color);">Analyzed at: <%= @snapshot.created_at.in_time_zone("Asia/Kolkata").strftime("%B %d, %Y %H:%M:%S") %> IST</p>
+</div>
+
+<%= render "nav" %>
+
+<div class="glass-card">
+  <% if @previous_snapshot %>
+    <div style="margin-bottom: 2rem; padding: 1rem; border: 1px solid var(--glass-border); border-radius: 0.5rem; background: rgba(59, 130, 246, 0.1);">
+      <strong>Comparing with:</strong> <%= @previous_snapshot.created_at.strftime("%B %d, %Y %H:%M:%S") %>
+      <br>
+      <small style="color: var(--secondary-color);">Prices compared day-wise.</small>
+    </div>
+  <% else %>
+    <div style="margin-bottom: 2rem; padding: 1rem; border: 1px solid var(--glass-border); border-radius: 0.5rem; background: rgba(255, 255, 255, 0.05);">
+       No previous data found for this scenario to compare with. Showing current rates only.
+    </div>
+  <% end %>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Courier</th>
+        <th>Service</th>
+        <th>Delivery Time</th>
+        <th>Total Charge</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @rates.each do |rate| %>
+        <tr>
+          <td>
+            <div style="font-weight: 500;"><%= rate.courier_name %></div>
+            <% if @cheapest_rate == rate %>
+              <span class="badge badge-cheapest">Cheapest Today</span>
+            <% end %>
+          </td>
+          <td><%= rate.service_name %></td>
+          <td><%= rate.min_delivery_time %> - <%= rate.max_delivery_time %> days</td>
+          <td>
+            <div style="font-size: 1.1rem; font-weight: 600;">
+              <%= number_to_currency(rate.total_charge, unit: rate.currency + " ") %>
+              
+              <% if @previous_rates_map %>
+                 <% prev_rate = @previous_rates_map[[rate.courier_name, rate.service_name]] %>
+                 <% if prev_rate %>
+                   <% diff = rate.total_charge - prev_rate.total_charge %>
+                   <% if diff > 0 %>
+                     <span class="price-diff diff-up">▲ <%= number_to_currency(diff, unit: "") %></span>
+                   <% elsif diff < 0 %>
+                     <span class="price-diff diff-down">▼ <%= number_to_currency(diff.abs, unit: "") %></span>
+                   <% else %>
+                     <span class="price-diff diff-same">-</span>
+                   <% end %>
+                 <% else %>
+                   <span class="price-diff diff-same">(New)</span>
+                 <% end %>
+              <% end %>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

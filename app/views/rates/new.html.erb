@@ -1,0 +1,294 @@
+<%= render "nav" %>
+
+<% if flash[:alert] %>
+  <div class="flash-alert"><%= flash[:alert] %></div>
+<% end %>
+
+<div class="glass-card">
+  <%= form_with url: rates_path, method: :post, local: true, id: "rate-form" do |f| %>
+    
+    <div class="form-group">
+      <label>Scenario (Required)</label>
+      <% if @scenarios.any? %>
+        <%= select_tag :scenario_id,
+            options_from_collection_for_select(@scenarios, :id, :name),
+            prompt: "Select a predefined scenario...",
+            id: "scenario-picker",
+            required: true
+        %>
+      <% else %>
+        <p style="color: var(--secondary-color);">No scenarios found. Please create one in Settings.</p>
+        <%= link_to "Create Scenario", settings_path, class: "btn-primary", style: "display: inline-block; width: auto;" %>
+      <% end %>
+    </div>
+    
+    <!-- Origin/Dest (Auto-filled by JS but user can change) -->
+    <div class="form-group" style="display: flex; gap: 1rem;">
+      <div style="flex: 1;">
+        <%= label_tag :origin_address_id, "Origin Address" %>
+        <%= select_tag :origin_address_id, 
+              options_from_collection_for_select(@addresses, :id, :nickname), 
+              prompt: "Select Origin...",
+              required: true,
+              id: "origin-select"
+        %>
+      </div>
+      <div style="flex: 1;">
+        <%= label_tag :destination_address_id, "Destination Address" %>
+        <%= select_tag :destination_address_id, 
+              options_from_collection_for_select(@addresses, :id, :nickname), 
+              prompt: "Select Destination...",
+              required: true,
+              id: "dest-select"
+        %>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :token, "API Token" %>
+      <div style="display: flex; gap: 0.5rem;">
+         <div style="flex: 1;">
+            <%= f.text_field :token, value: @default_token, required: true, id: "token-field", placeholder: "Enter API Token" %>
+         </div>
+         <% if @tokens.any? %>
+            <div style="flex: 0 0 200px;">
+                <%= select_tag :token_select,
+                    options_from_collection_for_select(@tokens, :token, :name),
+                    prompt: "Load Token...",
+                    id: "token-picker"
+                %>
+            </div>
+         <% end %>
+      </div>
+    </div>
+
+    <!-- Discrete Fields -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+      <div class="glass-card" style="margin: 0; padding: 1rem;">
+        <h3 style="margin-top: 0; font-size: 1rem;">Shipment Details</h3>
+        
+        <div class="form-group">
+           <label>Incoterms</label>
+           <%= select_tag :incoterms, options_for_select(["DDU", "DDP"], @defaults[:incoterms]) %>
+        </div>
+
+        <div class="form-group" style="display: flex; gap: 1rem; align-items: center;">
+           <label style="margin: 0;">
+             <%= check_box_tag :insurance, "1", @defaults[:insurance] %> Insurance
+           </label>
+           <label style="margin: 0;">
+             <%= check_box_tag :residential, "1", @defaults[:residential] %> Residential
+           </label>
+        </div>
+
+        <div class="form-group" style="display: flex; gap: 1rem; align-items: center;">
+             <label style="margin: 0;">
+             <%= check_box_tag :show_logo, "1", @defaults[:show_logo] %> Show Logo
+           </label>
+           <label style="margin: 0;">
+             <%= check_box_tag :shipping_rules, "1", @defaults[:shipping_rules] %> Apply Rules
+           </label>
+        </div>
+      </div>
+
+      <div class="glass-card" style="margin: 0; padding: 1rem;">
+         <h3 style="margin-top: 0; font-size: 1rem;">Parcel (Box)</h3>
+         <div style="display: flex; gap: 0.5rem;">
+            <div>
+              <label>L</label>
+              <%= text_field_tag :box_l, @defaults[:box_l] %>
+            </div>
+            <div>
+              <label>W</label>
+              <%= text_field_tag :box_w, @defaults[:box_w] %>
+            </div>
+             <div>
+              <label>H</label>
+              <%= text_field_tag :box_h, @defaults[:box_h] %>
+            </div>
+             <div>
+              <label>Unit</label>
+              <%= select_tag :unit_dim, options_for_select(["cm", "in"], @defaults[:unit_dim]) %>
+            </div>
+         </div>
+         <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+             <div style="flex: 1;">
+              <label>Weight</label>
+              <%= text_field_tag :box_weight, @defaults[:box_weight] %>
+            </div>
+             <div>
+              <label>Unit</label>
+              <%= select_tag :unit_weight, options_for_select(["kg", "lb"], @defaults[:unit_weight]) %>
+            </div>
+         </div>
+      </div>
+    </div>
+    
+    <div class="glass-card" style="padding: 1rem; margin-top: 0;">
+       <h3 style="margin-top: 0; font-size: 1rem;">Item Details</h3>
+       <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label>Description</label>
+            <%= text_field_tag :item_desc, @defaults[:item_desc] %>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+             <%= text_field_tag :item_cat, @defaults[:item_cat] %>
+          </div>
+          <div class="form-group">
+            <label>HS Code</label>
+             <%= text_field_tag :item_hs, @defaults[:item_hs] %>
+          </div>
+       </div>
+       <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label>Quantity</label>
+             <%= number_field_tag :item_qty, @defaults[:item_qty] %>
+          </div>
+          <div class="form-group">
+            <label>Value (USD)</label>
+             <%= number_field_tag :item_price, @defaults[:item_price] %>
+          </div>
+          <div class="form-group">
+            <label>Unit Weight</label>
+             <%= number_field_tag :item_weight, @defaults[:item_weight] %>
+          </div>
+       </div>
+    </div>
+
+    <%= f.button "Get Rates", class: "btn-primary", style: "margin-top: 1rem;" %>
+  <% end %>
+</div>
+
+<!-- Live Preview Section -->
+<div class="glass-card" style="margin-top: 2rem;">
+  <h3 style="margin-top: 0; display: flex; align-items: center; justify-content: space-between;">
+    <span>Live Payload Preview</span>
+    <span style="font-size: 0.8rem; font-weight: normal; color: var(--secondary-color);">Updates automatically</span>
+  </h3>
+  <pre id="payload-preview" style="background: rgba(0,0,0,0.05); padding: 1rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.85rem; color: var(--text-color); border: 1px solid var(--glass-border); min-height: 300px;">
+Waiting for input...
+  </pre>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const tokenField = document.getElementById("token-field");
+    const tokenPicker = document.getElementById("token-picker");
+    const scenarioPicker = document.getElementById("scenario-picker");
+    const originSelect = document.getElementById("origin-select");
+    const destSelect = document.getElementById("dest-select");
+    const previewBox = document.getElementById("payload-preview");
+    const form = document.getElementById("rate-form");
+
+    // Address Data Storage (Populated from Rails)
+    const addressData = {};
+    <% @addresses.each do |addr| %>
+      addressData[<%= addr.id %>] = <%= addr.attributes.except("id", "created_at", "updated_at", "nickname").to_json.html_safe %>;
+    <% end %>
+
+    // Token Picker Logic
+    if (tokenPicker) {
+      tokenPicker.addEventListener("change", (e) => {
+        if (e.target.value) {
+          tokenField.value = e.target.value;
+        }
+      });
+    }
+
+    // Scenario Picker Logic - Auto-fill Origin/Dest
+    if (scenarioPicker) {
+      const scenarios = {};
+      <% @scenarios.each do |s| %>
+        scenarios[<%= s.id %>] = { 
+          origin: <%= s.origin_address_id %>, 
+          dest: <%= s.destination_address_id %>
+        };
+      <% end %>
+
+      scenarioPicker.addEventListener("change", (e) => {
+        const id = e.target.value;
+        if (id && scenarios[id]) {
+           if (originSelect) { 
+             originSelect.value = scenarios[id].origin;
+             originSelect.dispatchEvent(new Event('change'));
+           }
+           if (destSelect) {
+             destSelect.value = scenarios[id].dest;
+             destSelect.dispatchEvent(new Event('change'));
+           }
+        }
+      });
+    }
+
+    // Live Payload Updater
+    const updatePayload = () => {
+      // Helper to get value securely
+      const val = (id) => {
+        const el = document.getElementById(id);
+        if (!el) return null;
+        if (el.type === "checkbox") return el.checked;
+        return el.value;
+      };
+
+      const originId = val("origin-select");
+      const destId = val("dest-select");
+
+      const payload = {
+        origin_address: addressData[originId] || null,
+        destination_address: addressData[destId] || null,
+        incoterms: val("incoterms"),
+        insurance: { is_insured: val("insurance") },
+        courier_settings: {
+          show_courier_logo_url: val("show_logo"),
+          apply_shipping_rules: val("shipping_rules")
+        },
+        shipping_settings: {
+          units: {
+            weight: val("unit_weight"),
+            dimensions: val("unit_dim")
+          }
+        },
+        parcels: [
+          {
+            box: {
+              length: parseFloat(val("box_l")) || 0,
+              width: parseFloat(val("box_w")) || 0,
+              height: parseFloat(val("box_h")) || 0
+            },
+            items: [
+              {
+                description: val("item_desc"),
+                category: val("item_cat"),
+                quantity: parseInt(val("item_qty")) || 1,
+                actual_weight: parseFloat(val("item_weight")) || 0,
+                declared_currency: "USD",
+                declared_customs_value: parseFloat(val("item_price")) || 0,
+                hs_code: val("item_hs"),
+                contains_battery_pi966: false,
+                contains_battery_pi967: false,
+                contains_liquids: false,
+                origin_country_alpha2: "AD"
+              }
+            ],
+            total_actual_weight: parseFloat(val("box_weight")) || 0
+          }
+        ],
+        set_as_residential: val("residential"),
+        return: false
+      };
+
+      previewBox.textContent = JSON.stringify(payload, null, 2);
+    };
+
+    // Attach listeners to all inputs
+    const inputs = form.querySelectorAll("input, select");
+    inputs.forEach(input => {
+      input.addEventListener("input", updatePayload);
+      input.addEventListener("change", updatePayload);
+    });
+
+    // Initial update
+    updatePayload();
+  });
+</script>

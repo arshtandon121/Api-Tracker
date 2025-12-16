@@ -1,0 +1,27 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  nickname: MyString
+  line_1: MyString
+  line_2: MyString
+  state: MyString
+  city: MyString
+  postal_code: MyString
+  country_alpha2: MyString
+  company_name: MyString
+  contact_name: MyString
+  contact_phone: MyString
+  email: MyString
+
+two:
+  nickname: MyString
+  line_1: MyString
+  line_2: MyString
+  state: MyString
+  city: MyString
+  postal_code: MyString
+  country_alpha2: MyString
+  company_name: MyString
+  contact_name: MyString
+  contact_phone: MyString
+  email: MyString
